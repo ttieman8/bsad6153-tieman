@@ -1,7 +1,7 @@
-# BSAD 6153 Project: AI recruiting assistant
+# BSAD 6153 Project: Dota 2 Analytics Assistant
 
 **Student:** Tyler Tieman
-**My decision:** Which college athletes should a coach prioritize recruiting each week?
+**My decision:** Which Dota 2 hero should I select based on recent match statistics and performance trends?
 **Website:** &lt;your domain, from Week 4&gt;
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
