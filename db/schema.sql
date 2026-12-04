@@ -1,22 +1,36 @@
--- db/schema.sql: your database design (Week 2), extended in Weeks 3 and 6.
---
--- Design on paper first, using docs/data_dictionary.md, then build it here.
--- Required (see the Week 2 page):
---   * at least 3 related tables that match the real entities in your data
---   * a primary key on every table; keep the source's natural ID with a UNIQUE constraint
---   * foreign keys for every relationship
---   * real data types (timestamptz, integer, numeric, text), not text for everything
---   * NOT NULL and CHECK constraints that encode what you learned about the data
---   * audit columns on every table: first_seen_at and last_updated_at
---
--- Week 3 adds sync_runs. Week 6 adds agent_runs and agent_proposals.
--- Use identity columns (generated always as identity) for IDs you create yourself.
---
--- Example shape only. Replace it with your own entities:
---
--- create table players (
---     player_id       bigint generated always as identity primary key,
---     username        text not null unique,            -- the API's natural ID
---     first_seen_at   timestamptz not null default now(),
---     last_updated_at timestamptz not null default now()
--- );
+CREATE TABLE public.players (
+    account_id BIGINT PRIMARY KEY,
+    personaname TEXT,
+    first_seen_at TIMESTAMPTZ DEFAULT NOW(),
+    last_updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE public.heroes (
+    hero_id INTEGER PRIMARY KEY,
+    hero_name TEXT NOT NULL UNIQUE,
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE public.matches (
+    match_id BIGINT PRIMARY KEY,
+    match_seq_num BIGINT UNIQUE,
+    start_time TIMESTAMPTZ NOT NULL,
+    duration INTEGER NOT NULL CHECK (duration >= 0),
+    lobby_type INTEGER,
+    game_mode INTEGER,
+    avg_rank_tier INTEGER CHECK (avg_rank_tier BETWEEN 1 AND 80),
+    radiant_win BOOLEAN NOT NULL,
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE public.match_heroes (
+    match_hero_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    match_id BIGINT NOT NULL REFERENCES public.matches(match_id),
+    hero_id INTEGER NOT NULL REFERENCES public.heroes(hero_id),
+    win BOOLEAN,
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (match_id, hero_id)
+);
