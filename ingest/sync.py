@@ -229,4 +229,5 @@ def main():
 
         error = type(exc).__name__
         if isinstance(exc, RuntimeError):
-    print(str(exc))
+            print(str(exc))
+        print(f"Sync failed: {error}")
