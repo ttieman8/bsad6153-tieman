@@ -223,7 +223,7 @@ def main():
         print(f"Inserted: {inserted}")
         print(f"Updated: {updated}")
 
-    except Exception as exc:
+      except Exception as exc:
         inserted = 0
         updated = 0
 
@@ -231,3 +231,19 @@ def main():
         if isinstance(exc, RuntimeError):
             print(str(exc))
         print(f"Sync failed: {error}")
+
+        try:
+            with psycopg.connect(
+                os.environ["DATABASE_URL"],
+                connect_timeout=15
+            ) as conn:
+                with conn.cursor() as cur:
+                    log_run(cur, "failed", error)
+        except Exception:
+            print("Unable to record failure in database")
+
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
