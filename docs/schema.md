@@ -82,3 +82,13 @@ Verification:
 
 Database credentials are stored locally in .env
 and are not committed to GitHub.
+
+## Clean-Start Verification
+
+- Created a separate local PostgreSQL 17 database.
+- Successfully executed db/schema.sql to create all four tables.
+- Loaded 127 heroes, 606 matches, and 5,910 match-hero records into empty tables.
+- Executed all five queries in db/queries.sql without errors.
+- Independently tested fresh API collection, starting with zero matches and successfully collecting 600 unique matches and 127 heroes.
+- All testing was performed without modifying the existing Supabase database.
+- Fresh API collection and database loading were tested separately.
