@@ -64,3 +64,21 @@ The public match data does not provide the individual player information needed 
 The database contains 606 unique matches, 127 heroes, and 5,910 match-hero records. Running the load script twice produced identical record counts.
 
 The match-hero count is lower than ten heroes per match across all 606 matches. This is a data completeness limitation that should be investigated before drawing broader conclusions.
+
+## Database Access Roles
+
+The postgres owner role is used for data ingestion
+and database administration.
+
+The app_reader role is used for read-only application
+access to players, heroes, matches, and match_heroes.
+
+Verification:
+- Owner database connection: passed.
+- Application database connection: passed.
+- SELECT permission: true for all four tables.
+- INSERT, UPDATE, and DELETE permissions: false
+  for all four tables.
+
+Database credentials are stored locally in .env
+and are not committed to GitHub.
