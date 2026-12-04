@@ -25,3 +25,15 @@
 -- Week 6: the one write your website may do, which covers only the review columns.
 -- grant select on agent_runs, agent_proposals to app_reader;
 -- grant update (status, reviewed_at, reviewer_note) on agent_proposals to app_reader;
+
+-- Week 2: Dota 2 read-only application role
+CREATE ROLE app_reader LOGIN;
+
+GRANT USAGE ON SCHEMA public TO app_reader;
+
+GRANT SELECT ON
+    public.players,
+    public.heroes,
+    public.matches,
+    public.match_heroes
+TO app_reader;
