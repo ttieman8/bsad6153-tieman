@@ -34,3 +34,18 @@ CREATE TABLE public.match_heroes (
     last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (match_id, hero_id)
 );
+CREATE TABLE IF NOT EXISTS public.sync_runs (
+    run_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    finished_at TIMESTAMPTZ,
+    status TEXT NOT NULL CHECK (
+        status IN ('success', 'partial', 'failed')
+    ),
+    records_fetched INTEGER NOT NULL DEFAULT 0,
+    records_inserted INTEGER NOT NULL DEFAULT 0,
+    records_updated INTEGER NOT NULL DEFAULT 0,
+    error_message TEXT,
+    trigger TEXT NOT NULL CHECK (
+        trigger IN ('schedule', 'manual')
+    )
+);

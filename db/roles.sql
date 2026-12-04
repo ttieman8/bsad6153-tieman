@@ -37,3 +37,4 @@ GRANT SELECT ON
     public.matches,
     public.match_heroes
 TO app_reader;
+GRANT SELECT ON public.sync_runs TO app_reader;
