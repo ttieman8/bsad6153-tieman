@@ -76,13 +76,17 @@ def main():
                 cur.execute('SELECT COALESCE(MAX(match_id), 0) FROM public.matches')
                 watermark = cur.fetchone()[0]
                 print(f'Starting watermark: {watermark}', flush=True)
+                # One-time, manual bootstrap from the verified Milestone 2 watermark.
+                bootstrap = TRIGGER == 'manual' and watermark == 9072511986
+                if bootstrap:
+                    print('BOOTSTRAP: preserving existing matches; historical gap remains.', flush=True)
                 heroes = fetch('heroes')
                 valid_heroes = {h['id'] for h in heroes}
                 fetched = len(heroes)
                 matches = {}
                 cursor = None
                 reached_watermark = False
-                for page in range(MAX_PAGES):
+                for page in range(3 if bootstrap else MAX_PAGES):
                     params = {} if cursor is None else {'less_than_match_id': cursor}
                     batch = fetch('publicMatches', params)
                     if not batch:
@@ -101,7 +105,11 @@ def main():
                         raise RuntimeError('Pagination stopped advancing')
                     cursor = next_cursor
                     time.sleep(3)
-                if not reached_watermark:
+                if bootstrap and not matches:
+                    raise RuntimeError('Bootstrap returned no recent matches')
+                if bootstrap and not reached_watermark:
+                    print(f'Historical gap: previous watermark {watermark}; oldest fetched match {min(matches)}', flush=True)
+                if not reached_watermark and not bootstrap:
                     raise RuntimeError('Page limit reached before watermark')
                 for h in heroes:
                     upsert(cur, 'heroes', ['hero_id'], {'hero_id': h['id'], 'hero_name': h['localized_name']})
