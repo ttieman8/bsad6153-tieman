@@ -115,6 +115,45 @@ The decision being improved is evaluating gameplay performance and selecting her
 
 Agent Idea
 The AI agent will analyze player performance and provide recommendations on hero selection, strengths, weaknesses, and trends.
+## Milestone 3: Automated Data Synchronization
 
+### Synchronization Schedule
+
+The OpenDota synchronization pipeline is configured to run automatically every six hours using GitHub Actions.
+
+I chose this schedule because Dota 2 match statistics change frequently. Four updates per day provide recent data while limiting unnecessary API requests and reducing the risk of rate limiting.
+
+### Running the Sync
+
+To manually synchronize the database:
+
+`python ingest/sync.py`
+
+To check database freshness and recent synchronization activity:
+
+`python scripts/status.py`
+
+### Database Security
+
+The synchronization pipeline uses the database owner connection stored securely in GitHub Actions secrets. The application uses the limited app_reader role.
+
+The Supabase Data API is disabled.
+
+### Permission Verification
+
+The app_reader permissions on the sync_runs table were tested in Supabase with the following results:
+
+| Permission | Result |
+|---|---|
+| SELECT | true |
+| INSERT | false |
+| UPDATE | false |
+| DELETE | false |
+
+These results confirm that the application role can read synchronization records but cannot insert, update, or delete them.
+
+### Synchronization Testing
+
+Initial execution and 48-hour scheduled synchronization monitoring are pending.
 Risks
 Potential risks include API rate limits, endpoint changes, and data volume growth. Error handling and a backup API reduce these risks.
