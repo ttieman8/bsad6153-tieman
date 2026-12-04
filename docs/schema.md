@@ -8,39 +8,29 @@ erDiagram
     MATCHES ||--o{ MATCH_HEROES : contains
 
     HEROES {
-        integer hero_id PK
-        text hero_name UK
-        timestamptz first_seen_at
-        timestamptz last_updated_at
+        int hero_id PK
+        string hero_name UK
     }
 
     MATCHES {
         bigint match_id PK
         bigint match_seq_num UK
-        timestamptz start_time
-        integer duration
-        integer lobby_type
-        integer game_mode
-        integer avg_rank_tier
+        timestamp start_time
+        int duration
+        int avg_rank_tier
         boolean radiant_win
-        timestamptz first_seen_at
-        timestamptz last_updated_at
     }
 
     MATCH_HEROES {
         bigint match_hero_id PK
         bigint match_id FK
-        integer hero_id FK
+        int hero_id FK
         boolean win
-        timestamptz first_seen_at
-        timestamptz last_updated_at
     }
 
     PLAYERS {
         bigint account_id PK
-        text personaname
-        timestamptz first_seen_at
-        timestamptz last_updated_at
+        string personaname
     }
 ```
 
