@@ -414,7 +414,7 @@ def main():
                 else:
                     log_run(
                         cur,
-                        'failed',
+                        'partial',
                         'Catch-up incomplete; progress saved for next run',
                     )
 
@@ -432,7 +432,6 @@ def main():
                 'Next run will resume automatically.',
                 flush=True,
             )
-            raise SystemExit(1)
 
     except Exception as exc:
 
