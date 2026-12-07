@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 BASE_URL = 'https://api.opendota.com/api'
 MAX_RETRIES = 5
-MAX_PAGES = 30
+MAX_PAGES = 300
 TRIGGER = 'schedule' if os.getenv('GITHUB_EVENT_NAME') == 'schedule' else 'manual'
 started_at = datetime.now(timezone.utc)
 fetched = inserted = updated = 0
