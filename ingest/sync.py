@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import psycopg
 import requests
+from psycopg import sql
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -11,6 +12,7 @@ load_dotenv()
 BASE_URL = 'https://api.opendota.com/api'
 MAX_RETRIES = 5
 MAX_PAGES = 100
+MAX_RUNTIME = 1200
 
 TRIGGER = (
     'schedule'
@@ -19,6 +21,8 @@ TRIGGER = (
 )
 
 started_at = datetime.now(timezone.utc)
+started_clock = time.monotonic()
+
 fetched = inserted = updated = 0
 
 
@@ -36,6 +40,7 @@ def fetch(endpoint, params=None):
                     raise RuntimeError(
                         f'API retry limit reached: HTTP {response.status_code}'
                     )
+
                 time.sleep(min(60 * 2 ** attempt, 300))
                 continue
 
@@ -45,53 +50,127 @@ def fetch(endpoint, params=None):
         except requests.exceptions.RequestException:
             if attempt == MAX_RETRIES - 1:
                 raise
+
             time.sleep(2 ** attempt)
 
     raise RuntimeError('API retry limit reached')
 
 
-def upsert(cur, table, keys, values):
+def bulk_upsert(cur, table, keys, rows):
     global inserted, updated
 
-    columns = list(values)
+    if not rows:
+        return
+
+    columns = list(rows[0])
     changes = [c for c in columns if c not in keys]
 
-    where = ' AND '.join(f'{k} = %s' for k in keys)
+    rows = list({
+        tuple(row[k] for k in keys): row
+        for row in rows
+    }.values())
 
-    cur.execute(
-        f'SELECT 1 FROM public.{table} WHERE {where}',
-        tuple(values[k] for k in keys),
+    table_name = sql.Identifier('public', table)
+
+    column_names = sql.SQL(', ').join(
+        sql.Identifier(c) for c in columns
     )
 
-    exists = cur.fetchone() is not None
-
-    assignments = ', '.join(
-        f'{c} = EXCLUDED.{c}' for c in changes
+    key_names = sql.SQL(', ').join(
+        sql.Identifier(k) for k in keys
     )
 
-    differences = ' OR '.join(
-        f'{table}.{c} IS DISTINCT FROM EXCLUDED.{c}'
+    placeholders = sql.SQL(', ').join(
+        sql.Placeholder() for _ in columns
+    )
+
+    values_sql = sql.SQL(', ').join(
+        sql.SQL('({})').format(placeholders)
+        for _ in rows
+    )
+
+    params = [
+        row[c]
+        for row in rows
+        for c in columns
+    ]
+
+    insert_query = sql.SQL(
+        '''
+        INSERT INTO {} ({})
+        VALUES {}
+        ON CONFLICT ({}) DO NOTHING
+        RETURNING {}
+        '''
+    ).format(
+        table_name,
+        column_names,
+        values_sql,
+        key_names,
+        key_names,
+    )
+
+    cur.execute(insert_query, params)
+
+    new_keys = set(cur.fetchall())
+    inserted += len(new_keys)
+
+    existing_rows = [
+        row for row in rows
+        if tuple(row[k] for k in keys) not in new_keys
+    ]
+
+    if not existing_rows:
+        return
+
+    assignments = sql.SQL(', ').join(
+        sql.SQL('{} = EXCLUDED.{}').format(
+            sql.Identifier(c),
+            sql.Identifier(c),
+        )
         for c in changes
     )
 
-    placeholders = ', '.join(['%s'] * len(columns))
-
-    cur.execute(
-        f'''
-        INSERT INTO public.{table} ({', '.join(columns)})
-        VALUES ({placeholders})
-        ON CONFLICT ({', '.join(keys)}) DO UPDATE SET
-        {assignments}, last_updated_at = NOW()
-        WHERE {differences}
-        ''',
-        tuple(values[c] for c in columns),
+    differences = sql.SQL(' OR ').join(
+        sql.SQL('{}.{} IS DISTINCT FROM EXCLUDED.{}').format(
+            sql.Identifier(table),
+            sql.Identifier(c),
+            sql.Identifier(c),
+        )
+        for c in changes
     )
 
-    if cur.rowcount:
-        if exists:
-            updated += 1
-        else:
-            inserted += 1
+    existing_values = sql.SQL(', ').join(
+        sql.SQL('({})').format(placeholders)
+        for _ in existing_rows
+    )
+
+    existing_params = [
+        row[c]
+        for row in existing_rows
+        for c in columns
+    ]
+
+    update_query = sql.SQL(
+        '''
+        INSERT INTO {} ({})
+        VALUES {}
+        ON CONFLICT ({}) DO UPDATE SET
+            {},
+            last_updated_at = NOW()
+        WHERE {}
+        '''
+    ).format(
+        table_name,
+        column_names,
+        existing_values,
+        key_names,
+        assignments,
+        differences,
+    )
+
+    cur.execute(update_query, existing_params)
+    updated += cur.rowcount
 
 
 def log_run(cur, status, error=None):
@@ -103,47 +182,65 @@ def log_run(cur, status, error=None):
         VALUES (%s, NOW(), %s, %s, %s, %s, %s, %s)
         ''',
         (
-            started_at, status, fetched,
-            inserted, updated, error, TRIGGER
+            started_at,
+            status,
+            fetched,
+            inserted,
+            updated,
+            error,
+            TRIGGER,
         ),
     )
 
 
-def save_match(cur, m, valid_heroes):
-    rank = m.get('avg_rank_tier')
+def save_matches(cur, matches, valid_heroes):
+    match_rows = []
+    hero_rows = []
 
-    if rank is not None and not 1 <= rank <= 80:
-        rank = None
+    for m in matches:
+        rank = m.get('avg_rank_tier')
 
-    upsert(cur, 'matches', ['match_id'], {
-        'match_id': m['match_id'],
-        'match_seq_num': m.get('match_seq_num'),
-        'start_time': datetime.fromtimestamp(
-            m['start_time'], timezone.utc
-        ),
-        'duration': m['duration'],
-        'lobby_type': m.get('lobby_type'),
-        'game_mode': m.get('game_mode'),
-        'avg_rank_tier': rank,
-        'radiant_win': m['radiant_win'],
-    })
+        if rank is not None and not 1 <= rank <= 80:
+            rank = None
 
-    for team, win in [
-        ('radiant_team', m['radiant_win']),
-        ('dire_team', not m['radiant_win']),
-    ]:
-        for hero_id in m.get(team, []):
-            if hero_id in valid_heroes:
-                upsert(
-                    cur,
-                    'match_heroes',
-                    ['match_id', 'hero_id'],
-                    {
+        match_rows.append({
+            'match_id': m['match_id'],
+            'match_seq_num': m.get('match_seq_num'),
+            'start_time': datetime.fromtimestamp(
+                m['start_time'], timezone.utc
+            ),
+            'duration': m['duration'],
+            'lobby_type': m.get('lobby_type'),
+            'game_mode': m.get('game_mode'),
+            'avg_rank_tier': rank,
+            'radiant_win': m['radiant_win'],
+        })
+
+        for team, win in [
+            ('radiant_team', m['radiant_win']),
+            ('dire_team', not m['radiant_win']),
+        ]:
+            for hero_id in m.get(team, []):
+                if hero_id in valid_heroes:
+                    hero_rows.append({
                         'match_id': m['match_id'],
                         'hero_id': hero_id,
                         'win': win,
-                    },
-                )
+                    })
+
+    bulk_upsert(
+        cur,
+        'matches',
+        ['match_id'],
+        match_rows,
+    )
+
+    bulk_upsert(
+        cur,
+        'match_heroes',
+        ['match_id', 'hero_id'],
+        hero_rows,
+    )
 
 
 def main():
@@ -172,7 +269,9 @@ def main():
                 state = cur.fetchone()
 
                 if state is None:
-                    raise RuntimeError('Missing OpenDota sync state')
+                    raise RuntimeError(
+                        'Missing OpenDota sync state'
+                    )
 
                 watermark, cursor, target = state
 
@@ -186,17 +285,35 @@ def main():
                 valid_heroes = {h['id'] for h in heroes}
                 fetched = len(heroes)
 
-                for h in heroes:
-                    upsert(cur, 'heroes', ['hero_id'], {
+                hero_rows = [
+                    {
                         'hero_id': h['id'],
                         'hero_name': h['localized_name'],
-                    })
+                    }
+                    for h in heroes
+                ]
+
+                bulk_upsert(
+                    cur,
+                    'heroes',
+                    ['hero_id'],
+                    hero_rows,
+                )
 
                 conn.commit()
+
                 committed_inserted = inserted
                 committed_updated = updated
 
                 for page in range(MAX_PAGES):
+
+                    if time.monotonic() - started_clock >= MAX_RUNTIME:
+                        print(
+                            'Runtime budget reached. '
+                            'Checkpoint preserved.',
+                            flush=True,
+                        )
+                        break
 
                     params = (
                         {} if cursor is None
@@ -211,7 +328,14 @@ def main():
                         )
 
                     if target is None:
-                        target = max(m['match_id'] for m in batch)
+                        target = max(
+                            m['match_id'] for m in batch
+                        )
+
+                        if target < watermark:
+                            raise RuntimeError(
+                                'API latest match is older than watermark'
+                            )
 
                     next_cursor = min(
                         m['match_id'] for m in batch
@@ -230,8 +354,11 @@ def main():
 
                     fetched += len(matches)
 
-                    for m in matches.values():
-                        save_match(cur, m, valid_heroes)
+                    save_matches(
+                        cur,
+                        list(matches.values()),
+                        valid_heroes,
+                    )
 
                     if next_cursor <= watermark:
 
@@ -270,7 +397,9 @@ def main():
                     print(
                         f'Page {page + 1}: '
                         f'Saved {len(matches)} matches; '
-                        f'oldest match {next_cursor}',
+                        f'oldest match {next_cursor}; '
+                        f'inserted {inserted}; '
+                        f'updated {updated}',
                         flush=True,
                     )
 
@@ -291,16 +420,17 @@ def main():
 
                 conn.commit()
 
-        print(f'Fetched: {fetched}')
-        print(f'Inserted: {inserted}')
-        print(f'Updated: {updated}')
+        print(f'Fetched: {fetched}', flush=True)
+        print(f'Inserted: {inserted}', flush=True)
+        print(f'Updated: {updated}', flush=True)
 
         if complete:
-            print('Sync successful')
+            print('Sync successful', flush=True)
         else:
             print(
                 'Catch-up incomplete. Progress saved. '
-                'Next run will resume automatically.'
+                'Next run will resume automatically.',
+                flush=True,
             )
             raise SystemExit(1)
 
@@ -322,11 +452,15 @@ def main():
                 os.environ['DATABASE_URL'],
                 connect_timeout=15,
             ) as conn:
+
                 with conn.cursor() as cur:
                     log_run(cur, 'failed', error)
 
         except Exception:
-            print('Unable to record failure in database')
+            print(
+                'Unable to record failure in database',
+                flush=True,
+            )
 
         raise SystemExit(1)
 
