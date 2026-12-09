@@ -11,7 +11,7 @@ load_dotenv()
 
 BASE_URL = 'https://api.opendota.com/api'
 MAX_RETRIES = 5
-MAX_PAGES = 100
+MAX_PAGES = 300
 MAX_RUNTIME = 1200
 
 TRIGGER = (
