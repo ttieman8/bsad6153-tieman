@@ -1,0 +1,29 @@
+name: Verify Golden Questions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install "psycopg[binary]" python-dotenv
+
+      - name: Verify reference SQL
+        env:
+          APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
+        run: python evals/check_reference.py
