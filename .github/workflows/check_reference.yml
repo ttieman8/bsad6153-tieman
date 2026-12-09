@@ -27,3 +27,13 @@ jobs:
         env:
           APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
         run: python evals/check_reference.py
+
+      - name: Save reference answers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-question-results-${{ github.run_id }}
+          path: evals/reference_results.json
+          retention-days: 30
+          if-no-files-found: error
+
