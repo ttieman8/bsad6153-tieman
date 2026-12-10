@@ -8,3 +8,48 @@ your baseline log plus two more. Time yourself again so you can compare with you
 |  |  |  |  |  |  |  |
 
 **Notes on anything that went wrong, or that I didn't trust:**
+# Milestone 4 – Usage Log
+
+**Student:** Tyler Tieman  
+**Project:** Dota 2 Analytics Assistant  
+**Date:** December 9, 2026
+
+## Recorded Usage Tests
+
+| Test | Task | Time | Confidence | AI Used |
+|---|---|---|---|---|
+| 1 | Identify heroes with high win rates | 60 seconds | 4/5 | No |
+| 2 | Identify the most popular hero in higher-ranked matches | 60 seconds | 5/5 | No |
+
+## Test 1 – Hero Selection
+
+I used the Hero Win Rates dashboard to identify three potential heroes. Their win rates were either above or close to 60%. I completed the task in one minute and rated my confidence as 4 out of 5.
+
+The individual hero names were not recorded during this test.
+
+## Test 2 – Higher-Ranked Matches
+
+I used the Higher-Ranked Matches dashboard to identify Sniper as the most frequently appearing hero. Sniper had more than 5,000 additional recorded appearances compared with the second-highest hero.
+
+I completed the task in one minute and rated my confidence as 5 out of 5.
+
+## Preliminary Performance Results
+
+- Original workflow median: 10 minutes
+- Dashboard average: 1 minute
+- Estimated time saved per comparable decision: 9 minutes
+- Observed time reduction: 90%
+- Average confidence: 4.5 out of 5
+- Number of completed dashboard tests: 2
+
+These preliminary results suggest that the dashboard can reduce decision-making time without requiring generative AI. Additional usage tests are necessary to establish consistent performance.
+
+## Proposed Improvement
+
+Add a CSV download option to each dashboard view so users can save the exact hero names, win rates, appearance counts, and filtered results for future reference.
+
+This improvement would also make evaluation and verification easier.
+
+## Limitations
+
+No specific user frustrations were recorded during these two tests. However, the existing stale-data warning remains an important limitation. High confidence in the dashboard results does not guarantee that the underlying statistics represent current gameplay conditions.
