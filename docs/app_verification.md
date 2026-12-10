@@ -32,7 +32,7 @@ SELECT
 
 ## 2. Read-Only Database Permissions
 
-The application uses APP_DATABASE_URL with the restricted app_reader database role.
+The application uses `APP_DATABASE_URL` with the restricted `app_reader` database role.
 
 I verified the following permissions on the heroes table in Supabase:
 
@@ -45,15 +45,36 @@ I verified the following permissions on the heroes table in Supabase:
 
 I also connected using the local application's database credentials and attempted an UPDATE operation.
 
+The local write-denial test passed.
+
+### Deployed Database Credential Verification
+
+On December 9, 2026, I tested the database credentials configured in Render using a local Python terminal connection.
+
+The following SQL statement was used to test write permissions without targeting any existing records:
+
+```sql
+UPDATE public.heroes
+SET hero_name = hero_name
+WHERE FALSE;
+```
+
 The terminal returned:
 
 ```text
 Connected as: app_reader
-PASS: Write operation denied.
-Transaction rolled back. No data changed.
+PASS: UPDATE permission denied
 ```
 
-The local write-denial test passed. The deployed application is configured to use the app_reader connection, although a separate write-denial test from the deployed environment has not been performed.
+- Database role: app_reader
+- Attempted UPDATE operation: Denied
+- Transaction rolled back: Yes
+- Database records modified: None
+- Verification status: PASS
+
+This confirms that the tested deployment credentials cannot modify records in the heroes table through an UPDATE operation.
+
+The test was conducted locally using the Render connection credentials rather than directly inside the Render server.
 
 ## 3. Dashboard and Interactive Filters
 
@@ -72,22 +93,4 @@ These tests verified the visible dashboard behavior. Individual filtered values 
 
 The application correctly displayed a stale-data warning.
 
-The last recorded successful synchronization was December 4, 2026, at 06:19 UTC. During public application testing, the reported synchronization age was approximately 139.5 hours.
-
-The warning prevents users from assuming that the displayed statistics are current. The automatic synchronization issue remains unresolved and is being addressed separately.
-
-## 5. Error Handling
-
-During initial testing, the application encountered a database connection problem. Instead of displaying database credentials or raw database exceptions, it displayed a friendly message indicating that data was temporarily unavailable.
-
-The Render environment variable contained an incorrectly formatted connection string. After correcting the value and redeploying, the database overview and charts loaded successfully.
-
-## 6. Public Deployment
-
-The application was successfully deployed using Render's free web service.
-
-- HTTPS access: PASS
-- Database connectivity: PASS
-- Dashboard visualization loading: PASS
-- Interactive controls: PASS
-- Freshness
+The last recorded successful synchronization was December 4, 2026, at 06
