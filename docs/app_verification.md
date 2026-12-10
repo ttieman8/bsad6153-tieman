@@ -94,3 +94,33 @@ These tests verified the visible dashboard behavior. Individual filtered values 
 The application correctly displayed a stale-data warning.
 
 The last recorded successful synchronization was December 4, 2026, at 06
+## 11. Final Security and Authentication Verification
+
+**Test date:** December 9, 2026
+
+### Repository Security
+
+| Security Check | Result |
+|---|---|
+| Only `.env.example` tracked | PASS |
+| Root `.env` absent from accessible Git history | PASS |
+| Database credential pattern search | PASS |
+| Local `.env` ignored by Git | PASS |
+| APP_DATABASE_URL configured in Render | PASS |
+| APP_PASSWORD configured in Render | PASS |
+| Administrator DATABASE_URL absent from Render settings | PASS |
+| Deployed credential UPDATE permission denied | PASS |
+
+No matching database credential strings were identified by the Git history search. These checks are limited to the tested patterns and do not constitute an exhaustive security audit.
+
+### Authentication Testing
+
+| Authentication Test | Observed Result | Status |
+|---|---|---|
+| Incorrect password | Access denied | PASS |
+| Correct password | Assistant section unlocked | PASS |
+| Sign out | Password form restored | PASS |
+
+All three authentication tests were completed successfully on the deployed website.
+
+The public analytical dashboard remains accessible without authentication, while the assistant section requires a password.
