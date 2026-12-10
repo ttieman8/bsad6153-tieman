@@ -1,4 +1,3 @@
-
 import hmac
 import os
 from datetime import datetime, timezone
@@ -237,6 +236,14 @@ with tab1:
             hide_index=True
         )
 
+        st.download_button(
+            "Download Win Rates CSV",
+            data=win_rates.to_csv(index=False),
+            file_name="hero_win_rates.csv",
+            mime="text/csv",
+            key="download_win_rates"
+        )
+
     st.caption(
         "Win rates exclude unknown match outcomes. "
         "Small samples may produce misleading percentages."
@@ -276,6 +283,14 @@ with tab2:
             popularity,
             use_container_width=True,
             hide_index=True
+        )
+
+        st.download_button(
+            "Download Popularity CSV",
+            data=popularity.to_csv(index=False),
+            file_name="hero_popularity.csv",
+            mime="text/csv",
+            key="download_popularity"
         )
 
     st.caption(
@@ -329,6 +344,14 @@ with tab3:
             hide_index=True
         )
 
+        st.download_button(
+            "Download Ranked Statistics CSV",
+            data=ranked.to_csv(index=False),
+            file_name="ranked_hero_statistics.csv",
+            mime="text/csv",
+            key="download_ranked"
+        )
+
     st.caption(
         "Average rank tier describes the match, "
         "not an individual player's rank."
@@ -366,6 +389,10 @@ with st.expander("About this website"):
 
     **Caching:** Query results are cached for 10 minutes
     to reduce database traffic.
+
+    **CSV downloads:** Users can download filtered results
+    from all three dashboard views for future reference
+    and decision documentation.
 
     **Limitations:** The statistics represent the available
     database sample, which may be incomplete. Results may
