@@ -363,13 +363,83 @@ st.divider()
 st.header("AI Assistant")
 
 if signed_in():
-    st.info(
-        "The database-grounded chatbot and agent "
-        "will be added in Milestones 5 and 6."
+    from chatbot import (
+        ask,
+        MAX_SESSION_MESSAGES,
+        MAX_QUESTION_LENGTH
     )
+
+    st.caption(
+        "Ask questions about recorded Dota 2 statistics. "
+        "Answers use read-only database tools."
+    )
+
+    if "chat_history" not in st.session_state:
+        st.session_state["chat_history"] = []
+
+    if "chat_count" not in st.session_state:
+        st.session_state["chat_count"] = 0
+
+    remaining = max(
+        0,
+        MAX_SESSION_MESSAGES - st.session_state["chat_count"]
+    )
+
+    st.caption(f"Questions remaining this session: {remaining}")
+
+    for entry in st.session_state["chat_history"]:
+        with st.chat_message("user"):
+            st.write(entry["question"])
+
+        with st.chat_message("assistant"):
+            result = entry["result"]
+            st.markdown(result["answer"])
+
+            with st.expander("View evidence and execution trace"):
+                st.write("Model:", result["model"])
+                st.write("Status:", result["status"])
+                st.write("Input tokens:", result["input_tokens"])
+                st.write("Output tokens:", result["output_tokens"])
+                st.write("Cost (USD):", result["cost"])
+                st.write(
+                    "Response time (seconds):",
+                    result["response_time"]
+                )
+                st.json(result["trace"])
+
+    if remaining > 0:
+        with st.form("chatbot_question", clear_on_submit=True):
+            question = st.text_area(
+                "Ask a Dota 2 question",
+                max_chars=MAX_QUESTION_LENGTH,
+                placeholder="What is Pudge's recorded win rate?"
+            )
+
+            submitted = st.form_submit_button("Ask assistant")
+
+        if submitted and question.strip():
+            st.session_state["chat_count"] += 1
+
+            with st.spinner("Checking database evidence..."):
+                result = ask(question)
+
+            st.session_state["chat_history"].append({
+                "question": question,
+                "result": result
+            })
+
+            st.rerun()
+
+    else:
+        st.warning("Session question limit reached.")
+
+    if st.button("Clear conversation"):
+        st.session_state["chat_history"] = []
+        st.rerun()
 
     if st.button("Sign out"):
         st.session_state["signed_in"] = False
+        st.session_state["chat_history"] = []
         st.rerun()
 
 
