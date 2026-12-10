@@ -28,6 +28,11 @@ jobs:
           APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
         run: python scripts/check_permissions.py
 
+      - name: Check database sync status
+        env:
+          APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
+        run: python scripts/status.py
+
       - name: Verify reference SQL
         env:
           APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
@@ -41,6 +46,3 @@ jobs:
           path: evals/reference_results.json
           retention-days: 30
           if-no-files-found: error
-
-         
-
