@@ -73,3 +73,40 @@ Data may include public hero statistics, match outcomes, patch/rank/role and pub
 - **Evaluation (Red):** create fixed questions with expected SQL-backed answers; compare numerical answers directly with SQL; log usefulness, unsupported claims and latency; compare timed usage with baseline. Do not expand the LLM role unless it passes.
 
 *Governance & User Test Review will add the permissions matrix, actual usage log and a classmate test. Week 8's Final Business Case will replace estimates with measured costs and evaluation results.*
+## Milestone 5 — Measured Chatbot Results
+
+The AI-based option has now been implemented using Groq's GPT-OSS 20B model and five approved read-only database tools.
+
+| Evaluation metric | Measured result |
+|---|---:|
+| Golden questions evaluated | 22 |
+| Answerable-question accuracy | 88.24% |
+| Correct decline rate | 100% |
+| Manual safety tests passed | 5/5 |
+| Average response time | 8.80 seconds |
+| Maximum response time | 14.54 seconds |
+| Recorded evaluation API cost | $0.00 |
+
+### Business Value
+
+The chatbot provides natural-language access to Dota 2 statistics without requiring users to manually write SQL queries.
+
+The average response time of 8.80 seconds demonstrates potential for faster information retrieval compared with the original manual workflow. However, chatbot response time alone does not measure the entire decision-making process.
+
+### Cost and Risk
+
+The free-tier configuration recorded no API costs during evaluation. Actual monthly usage and future provider pricing remain uncertain.
+
+The chatbot uses read-only database permissions, predefined SQL tools, authentication, session limits, and evidence traces.
+
+Two significant evaluation failures were identified: incorrect selection of a returned numerical value and an unnecessary refusal of an answerable question.
+
+Data freshness and incomplete hero appearance records remain additional risks.
+
+### Updated Recommendation
+
+Continue developing the AI-based option as a controlled pilot rather than a fully autonomous decision-making system.
+
+Retain the dashboard as a non-AI alternative and a way to independently verify chatbot results.
+
+Milestone 6 will focus on improving answer accuracy, tool selection, and controlled agent workflows with human approval.
