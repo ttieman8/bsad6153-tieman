@@ -1,0 +1,45 @@
+# Application Specification: Dota 2 Analytics Assistant
+
+## Purpose and Users
+
+The website helps me make informed Dota 2 hero selection decisions using match statistics rather than manually comparing multiple sources. Public visitors can view hero performance, popularity, and the limitations of the available data.
+
+## Questions the Website Answers
+
+1. Which heroes have the highest win rates?
+2. Which heroes appear most often in matches?
+3. Which heroes are most common in higher-ranked matches?
+
+These questions are based on my existing SQL queries and Milestone 1 baseline log.
+
+## Database Connection
+
+The application will connect to Supabase exclusively through APP_DATABASE_URL using the read-only app_reader role. All user-controlled query values will be parameterized. The application will never write to the database or use administrative credentials.
+
+## Security and Privacy
+
+The application must never:
+
+- Display database credentials, passwords, or API keys.
+- Display raw database errors or stack traces.
+- Insert, update, or delete database records.
+- Expose private player information.
+- Automatically make gameplay decisions.
+- Present unsupported statistics as facts.
+
+## Application Requirements
+
+- Display the most recent successful synchronization time and a warning when data is stale.
+- Display hero win rates and appearance counts.
+- Display hero popularity and higher-ranked match statistics.
+- Include an interactive minimum-appearance filter using parameterized SQL.
+- Display friendly messages when data is unavailable.
+- Cache query results for 10 minutes, which is shorter than the planned hourly synchronization interval.
+- Include an About section identifying OpenDota as the data source and explaining the limitations of the data.
+- Deploy publicly using Render with HTTPS and secure environment variables.
+
+## Completion Criteria
+
+The website is complete when the dashboard works publicly, three displayed numbers have been verified against SQL results in Supabase, read-only permissions have been confirmed, and the website URL and instructions are documented in the README.
+
+Hero statistics represent the available database sample and do not guarantee future match outcomes. The player remains responsible for all gameplay decisions.
