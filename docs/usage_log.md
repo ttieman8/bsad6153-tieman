@@ -53,3 +53,27 @@ This improvement would also make evaluation and verification easier.
 ## Limitations
 
 No specific user frustrations were recorded during these two tests. However, the existing stale-data warning remains an important limitation. High confidence in the dashboard results does not guarantee that the underlying statistics represent current gameplay conditions.
+## Implemented Improvement and Verification
+
+Based on the two timed usage tests, I added CSV download buttons to all three dashboard views.
+
+The improvement allows users to save filtered results and retain the exact statistics used in their decisions.
+
+### Verification Results
+
+| Feature | Result |
+|---|---|
+| Download Win Rates CSV | PASS |
+| Download Popularity CSV | PASS |
+| Download Ranked Statistics CSV | PASS |
+| Render deployment | PASS |
+
+All three CSV files downloaded successfully from the public website.
+
+**Implementation commit:** `74ae287`
+
+**Testing date:** December 9, 2026
+
+The improvement required no additional database permissions, paid services, or changes to the automatic synchronization process.
+
+Download functionality was verified, but the CSV contents have not been independently compared against SQL results.
