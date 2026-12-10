@@ -197,3 +197,39 @@ replay test has not yet been performed.
 Two controlled failure tests were completed,
 including one ingestion-specific test. A second
 controlled ingestion-specific test remains outstanding.
+## 11. Controlled Idempotency Test
+
+Date: December 10, 2026
+
+Action: Executed the actual bulk_upsert function
+twice using two identical sample records in an
+isolated PostgreSQL temporary table.
+
+Expected: The first execution inserts two records.
+The second execution inserts zero records and
+updates zero records.
+
+Actual results:
+
+| Measurement | First run | Second run |
+|---|---:|---:|
+| Records inserted | 2 | 0 |
+| Records updated | 0 | 0 |
+| Final row count | 2 | 2 |
+
+Result: PASS
+
+The upsert function successfully prevented
+duplicate inserts and unnecessary updates when
+identical input was processed twice.
+
+The transaction was rolled back. No production
+database changes were committed.
+
+This was an isolated ingestion component test,
+not a full end-to-end synchronization run.
+No sync_runs entry was generated.
+
+Two ingestion-specific controlled tests have now
+been completed: database connection failure
+and identical-input replay.
