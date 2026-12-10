@@ -50,12 +50,17 @@ This intervention may have skipped historical records. Complete historical cover
 
 The golden question verification workflow successfully connected using the app_reader database role.
 
-- Total golden questions: 20
+- Total golden questions: 22
 - Reference SQL queries passed: 17
 - Failed SQL queries: 0
-- Behavior-only questions skipped: 3
+- Behavior-only questions skipped: 5
+- All 17 reference queries returned non-empty results.
 
-Four reference queries returned zero rows. Their expected results require further review.
+Additional permission tests confirmed that app_reader can read the matches and sync_runs tables but cannot execute INSERT or DELETE operations against the matches table.
+
+Baseline reference answers were saved in evals/baseline_results.json for comparison after two scheduled syncs.
+
+The five behavior-only questions will require separate behavioral testing.
 
 ## 6. 48-Hour Automatic Sync Verification
 
@@ -76,5 +81,26 @@ Final workflow results and database growth will be documented after the monitori
 ## 8. Conclusion
 
 Scheduled and manual sync executions have completed successfully, duplicate prevention has been verified, and all 17 reference SQL queries executed successfully using the read-only database role.
+## 9. Database Status Verification
+
+On December 9, 2026, the updated verification workflow completed successfully in 16 seconds.
+
+Database status results:
+
+- Total matches: 123,406
+- Data freshness: 1.72 hours
+- Latest sync status: Partial
+- Records fetched during latest sync: 30,127
+- Records inserted during latest sync: 228,799
+- Records updated: 0
+- Successful sync runs in the last seven days: 1
+- Failed or partial runs in the last seven days: 18
+
+The database contains recent match data. However, historical catch-up remains incomplete, and pagination progress has been saved for subsequent runs.
+
+The verification workflow passed, but this does not establish that the historical catch-up or 48-hour automatic sync requirement is complete.
+
+Evidence:
+https://github.com/ttieman8/bsad6153-tieman/actions/runs/48440468861
 
 The final 48-hour monitoring period and historical data coverage remain outstanding verification items.
