@@ -38,3 +38,70 @@ GRANT SELECT ON
     public.match_heroes
 TO app_reader;
 GRANT SELECT ON public.sync_runs TO app_reader;
+-- Milestone 6: Limited agent role
+
+CREATE ROLE agent_writer LOGIN;
+
+GRANT USAGE ON SCHEMA public TO agent_writer;
+
+GRANT SELECT ON
+    public.players,
+    public.heroes,
+    public.matches,
+    public.match_heroes,
+    public.sync_runs,
+    public.agent_runs,
+    public.agent_proposals
+TO agent_writer;
+
+GRANT INSERT, UPDATE
+ON public.agent_runs TO agent_writer;
+
+GRANT INSERT (run_id, content, evidence)
+ON public.agent_proposals TO agent_writer;
+
+-- Human proposal review permissions
+
+GRANT SELECT ON
+    public.agent_runs,
+    public.agent_proposals
+TO app_reader;
+
+GRANT UPDATE (status, reviewed_at, reviewer_note)
+ON public.agent_proposals TO app_reader;
+-- Milestone 6: Row-level security policies
+
+ALTER TABLE public.agent_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.agent_proposals ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY agent_runs_select
+ON public.agent_runs
+FOR SELECT TO agent_writer, app_reader
+USING (true);
+
+CREATE POLICY agent_runs_insert
+ON public.agent_runs
+FOR INSERT TO agent_writer
+WITH CHECK (true);
+
+CREATE POLICY agent_runs_update
+ON public.agent_runs
+FOR UPDATE TO agent_writer
+USING (true)
+WITH CHECK (true);
+
+CREATE POLICY agent_proposals_select
+ON public.agent_proposals
+FOR SELECT TO agent_writer, app_reader
+USING (true);
+
+CREATE POLICY agent_proposals_insert
+ON public.agent_proposals
+FOR INSERT TO agent_writer
+WITH CHECK (status = 'pending');
+
+CREATE POLICY agent_proposals_review
+ON public.agent_proposals
+FOR UPDATE TO app_reader
+USING (status = 'pending')
+WITH CHECK (status IN ('accepted', 'rejected'));

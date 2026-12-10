@@ -49,3 +49,35 @@ Both the chatbot and agent require sign-in.
 ## Permission Verification
 
 Pending implementation and testing in Part B.
+## Database Permission Tests
+
+All four required permission tests passed using actual
+Supabase connections with the restricted database roles.
+
+### Test 1: Agent cannot delete matches
+Role: agent_writer
+SQL: DELETE FROM public.matches WHERE FALSE;
+Result: PASS - permission denied for table matches
+
+### Test 2: Agent cannot approve proposals
+Role: agent_writer
+SQL: UPDATE public.agent_proposals
+SET status = 'accepted' WHERE FALSE;
+Result: PASS - permission denied for table agent_proposals
+
+### Test 3: Agent cannot insert accepted proposals
+Role: agent_writer
+SQL: INSERT INTO public.agent_proposals
+(run_id, content, evidence, status)
+VALUES (-1, 'Permission test', '[]', 'accepted');
+Result: PASS - permission denied for table agent_proposals
+
+### Test 4: App reader cannot modify proposal content
+Role: app_reader
+SQL: UPDATE public.agent_proposals
+SET content = 'Modified' WHERE FALSE;
+Result: PASS - permission denied for table agent_proposals
+
+Each test was executed in a transaction and rolled back.
+All four prohibited operations were denied by PostgreSQL,
+rather than relying solely on application-level restrictions.

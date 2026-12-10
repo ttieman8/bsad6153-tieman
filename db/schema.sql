@@ -49,3 +49,38 @@ CREATE TABLE IF NOT EXISTS public.sync_runs (
         trigger IN ('schedule', 'manual')
     )
 );
+-- Milestone 6: Agent tables
+
+CREATE TABLE IF NOT EXISTS public.agent_runs (
+    run_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    finished_at TIMESTAMPTZ,
+    status TEXT NOT NULL DEFAULT 'running'
+        CHECK (status IN (
+            'running', 'success', 'declined',
+            'failed', 'limit'
+        )),
+    goal TEXT NOT NULL,
+    steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+    tokens_in INTEGER NOT NULL DEFAULT 0
+        CHECK (tokens_in >= 0),
+    tokens_out INTEGER NOT NULL DEFAULT 0
+        CHECK (tokens_out >= 0),
+    cost_usd NUMERIC(12,6) NOT NULL DEFAULT 0
+        CHECK (cost_usd >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS public.agent_proposals (
+    proposal_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    run_id BIGINT NOT NULL
+        REFERENCES public.agent_runs(run_id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    content TEXT NOT NULL,
+    evidence JSONB NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN (
+            'pending', 'accepted', 'rejected'
+        )),
+    reviewed_at TIMESTAMPTZ,
+    reviewer_note TEXT
+);
