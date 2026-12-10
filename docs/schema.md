@@ -82,3 +82,31 @@ and are not committed to GitHub.
 - Independently tested fresh API collection, starting with zero matches and successfully collecting 600 unique matches and 127 heroes.
 - All testing was performed without modifying the existing Supabase database.
 - Fresh API collection and database loading were tested separately.
+## Milestone 3: Read-Only Permission Verification
+
+Date: December 9, 2026
+
+The app_reader role was tested through GitHub Actions
+using scripts/check_permissions.py.
+
+| Test | Result |
+|---|---|
+| Connect as app_reader | PASS |
+| SELECT matches | PASS - 123,406 records |
+| SELECT sync_runs | PASS - 19 records |
+| DELETE from matches | PASS - Permission denied |
+| INSERT into matches | PASS - Permission denied |
+| Reference SQL verification | 17 passed, 0 failed |
+
+Row Level Security remains enabled. SELECT policies
+allow app_reader to read authorized tables without
+granting write permissions.
+
+The INSERT and DELETE tests used zero-row operations
+and transaction rollbacks to protect existing data.
+
+The permission tests did not independently test UPDATE
+or write access to every table.
+
+Evidence:
+https://github.com/ttieman8/bsad6153-tieman/actions/runs/48438576808/job/148783869419
