@@ -23,6 +23,11 @@ jobs:
       - name: Install dependencies
         run: pip install "psycopg[binary]" python-dotenv
 
+      - name: Verify read-only permissions
+        env:
+          APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
+        run: python scripts/check_permissions.py
+
       - name: Verify reference SQL
         env:
           APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
@@ -35,5 +40,7 @@ jobs:
           name: golden-question-results-${{ github.run_id }}
           path: evals/reference_results.json
           retention-days: 30
+          if-no-files-found: error
+
           if-no-files-found: error
 
