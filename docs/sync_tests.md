@@ -125,3 +125,75 @@ GitHub Actions reports successful execution,
 but the database records partial synchronization
 runs. The professor was contacted on December 10
 regarding the outstanding 48-hour requirement.
+## 10. Controlled Failure and Recovery Tests
+
+Date: December 10, 2026
+
+### Test 1: Invalid Ingestion Database Connection
+
+Action: Ran ingest/sync.py using an intentionally
+unreachable database connection.
+
+Expected: The script detects the connection failure
+and exits with a nonzero status.
+
+Actual output:
+- Sync failed: OperationalError
+- Unable to record failure in database
+- Exit code: 1
+
+Result: PASS
+
+The production database was not modified by this
+test. A sync_runs entry could not be created because
+the test database was intentionally unreachable.
+
+### Test 2: Invalid Reference Verification Connection
+
+Action: Ran evals/check_reference.py using an
+intentionally unreachable APP_DATABASE_URL.
+
+Expected: The verification script fails without
+modifying production data.
+
+Actual: Connection refused, OperationalError,
+and exit code 1.
+
+Result: PASS
+
+This tests the evaluation pipeline rather than
+the ingestion pipeline.
+
+### Recovery Evidence
+
+Historical sync_runs records show:
+
+| Run ID | Status | Records inserted |
+|---|---|---:|
+| 11 | failed | 0 |
+| 12 | failed | 76120 |
+| 13 | failed | 76629 |
+| 14 | partial | 77483 |
+| 20 | partial | 238814 |
+
+The pipeline resumed processing following earlier
+failures. Historical catch-up remains incomplete.
+
+### Duplicate Prevention During Recovery
+
+SQL verification on December 10 returned:
+
+- Total matches: 177906
+- Unique matches: 177906
+- Duplicate match IDs: 0
+- Duplicate match-hero groups: 0
+
+Result: PASS
+
+These checks demonstrate duplicate prevention
+during ongoing synchronization. An identical-input
+replay test has not yet been performed.
+
+Two controlled failure tests were completed,
+including one ingestion-specific test. A second
+controlled ingestion-specific test remains outstanding.
