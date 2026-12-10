@@ -103,3 +103,28 @@ The database passed the tested missing-value and duplicate-match checks. However
 The dataset can support hero selection analysis when appropriate validation and filtering are applied. These limitations should be communicated to users of the future analytics assistant.
 
 Automated synchronization verification is still in progress and will be documented separately.
+## 9. Additional Data Quality Verification
+
+**Date:** December 10, 2026
+
+| Quality Check | Result |
+|---|---:|
+| Players | 0 |
+| Heroes | 128 |
+| Matches | 153,406 |
+| Match hero records | 1,032,820 |
+| Sync runs | 20 |
+| Orphaned match references | 0 |
+| Orphaned hero references | 0 |
+| Duplicate match-hero groups | 0 |
+| Invalid rank values | 0 |
+
+All four additional integrity checks passed.
+Foreign key constraints protect against orphaned
+match and hero references.
+
+The players table is currently unused because
+the project focuses on match and hero statistics.
+
+The SQL queries supporting these checks will be
+stored in db/quality_checks.sql.

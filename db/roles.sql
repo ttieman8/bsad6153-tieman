@@ -1,40 +1,89 @@
--- db/roles.sql: who may do what in your database (Week 2, extended in Week 6).
---
--- NEVER PUT A PASSWORD IN THIS FILE. It is committed to GitHub.
--- Create each role here without a password, then set the password separately
--- in the Supabase SQL editor (and nowhere in your repository):
---
---     alter role app_reader with password '...long random password...';
---
--- Then put the role's connection string in .env as APP_DATABASE_URL.
---
--- Week 2: a read-only role for the website, chatbot, and golden-question checker.
--- create role app_reader login;
--- grant usage on schema public to app_reader;
--- grant select on <your data tables> to app_reader;
---
--- Week 3: add sync_runs to the grant above when you create it.
---
--- Week 6: the agent's own role (see the Week 6 page for the exact grants).
--- create role agent_writer login;
--- grant usage on schema public to agent_writer;
--- grant select on <your data tables>, sync_runs, agent_runs, agent_proposals to agent_writer;
--- grant insert on agent_runs, agent_proposals to agent_writer;
--- grant update on agent_runs to agent_writer;
---
--- Week 6: the one write your website may do, which covers only the review columns.
--- grant select on agent_runs, agent_proposals to app_reader;
--- grant update (status, reviewed_at, reviewer_note) on agent_proposals to app_reader;
+-- db/roles.sql
+-- Dota 2 Analytics Assistant
+-- Milestone 3: Read-only application access
 
--- Week 2: Dota 2 read-only application role
-CREATE ROLE app_reader LOGIN;
+-- NEVER PUT A PASSWORD IN THIS FILE.
+-- Set passwords separately in the Supabase SQL Editor.
+-- Store the connection string as APP_DATABASE_URL
+-- in .env and GitHub Actions secrets.
 
+-- Create the application role if it does not exist.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_roles
+        WHERE rolname = 'app_reader'
+    ) THEN
+        CREATE ROLE app_reader LOGIN;
+    END IF;
+END
+$$;
+
+-- Allow access to the public schema.
 GRANT USAGE ON SCHEMA public TO app_reader;
 
+-- Grant read-only access to authorized tables.
 GRANT SELECT ON
     public.players,
     public.heroes,
     public.matches,
-    public.match_heroes
+    public.match_heroes,
+    public.sync_runs
 TO app_reader;
-GRANT SELECT ON public.sync_runs TO app_reader;
+
+-- Keep Row Level Security enabled.
+ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.heroes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.matches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.match_heroes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.sync_runs ENABLE ROW LEVEL SECURITY;
+
+-- Allow app_reader to read records through RLS.
+DROP POLICY IF EXISTS app_reader_select_players
+ON public.players;
+
+CREATE POLICY app_reader_select_players
+ON public.players
+FOR SELECT TO app_reader
+USING (true);
+
+DROP POLICY IF EXISTS app_reader_select_heroes
+ON public.heroes;
+
+CREATE POLICY app_reader_select_heroes
+ON public.heroes
+FOR SELECT TO app_reader
+USING (true);
+
+DROP POLICY IF EXISTS app_reader_select_matches
+ON public.matches;
+
+CREATE POLICY app_reader_select_matches
+ON public.matches
+FOR SELECT TO app_reader
+USING (true);
+
+DROP POLICY IF EXISTS app_reader_select_match_heroes
+ON public.match_heroes;
+
+CREATE POLICY app_reader_select_match_heroes
+ON public.match_heroes
+FOR SELECT TO app_reader
+USING (true);
+
+DROP POLICY IF EXISTS app_reader_select_sync_runs
+ON public.sync_runs;
+
+CREATE POLICY app_reader_select_sync_runs
+ON public.sync_runs
+FOR SELECT TO app_reader
+USING (true);
+
+-- No INSERT, UPDATE, or DELETE privileges are granted.
+-- No access to sync_state is granted here.
+-- The ingestion pipeline uses DATABASE_URL.
+-- The application and evaluation scripts use APP_DATABASE_URL.
+
+-- Milestone 6:
+-- The agent_writer role and agent-specific permissions
+-- will be configured when the agent tables are created.
