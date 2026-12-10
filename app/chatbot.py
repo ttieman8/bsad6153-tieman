@@ -4,7 +4,10 @@ import time
 from groq import Groq, RateLimitError, APIError
 from dotenv import load_dotenv
 
-from app.chatbot_tools import TOOL_FUNCTIONS
+if __package__:
+    from .chatbot_tools import TOOL_FUNCTIONS
+else:
+    from chatbot_tools import TOOL_FUNCTIONS
 
 load_dotenv()
 
