@@ -78,3 +78,50 @@ Final workflow results and database growth will be documented after the monitori
 Scheduled and manual sync executions have completed successfully, duplicate prevention has been verified, and all 17 reference SQL queries executed successfully using the read-only database role.
 
 The final 48-hour monitoring period and historical data coverage remain outstanding verification items.
+## 9. Updated Golden-Question Verification
+
+Date: December 10, 2026
+
+The updated golden-question set was tested using
+the read-only app_reader database role.
+
+- Total questions: 22
+- Baseline questions: 8
+- Reference SQL queries passed: 17
+- Failed queries: 0
+- Behavior-only questions skipped: 5
+- Reference answers changed: 15
+- Reference answers unchanged: 2
+
+Baseline: December 9, 2026, 23:40 UTC
+Follow-up: December 10, 2026, 21:12 UTC
+
+| Measurement | Baseline | Follow-up |
+|---|---:|---:|
+| Total matches | 123406 | 166306 |
+| Heroes | 127 | 128 |
+| Hero appearances | 824007 | 1122998 |
+| Largo win rate | 62.38% | 63.44% |
+| Pudge win rate | 49.50% | 49.24% |
+| Duplicate matches | 0 | 0 |
+
+The database gained 42,900 matches between
+evaluations. All 17 reference queries returned
+non-empty results.
+
+Q12 and Q15 remained unchanged. The latest match
+timestamp remained unchanged because the sync
+was processing an older historical backlog.
+The duplicate match count remained zero.
+
+These results demonstrate that reference answers
+respond to changes in the underlying database.
+
+The requirement for two intervening scheduled
+syncs has not yet been fully verified.
+
+The synchronization backlog remains incomplete.
+GitHub Actions reports successful execution,
+but the database records partial synchronization
+runs. The professor was contacted on December 10
+regarding the outstanding 48-hour requirement.
