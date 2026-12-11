@@ -173,6 +173,21 @@ requirement has not been verified.
 
 Estimated LLM execution limits are not equivalent to a
 provider-enforced financial spending cap.
+### Part B: Usage Log Analysis
+
+Since Milestone 4, I have personally used the Dota 2 Analytics Assistant several times to help evaluate hero-selection decisions.
+
+**Actual usage:** My primary use was checking hero win rates and popularity through the dashboard. I also used the chatbot to retrieve hero statistics and investigate questions about counterpicks. I used the recommendation agent to generate hero recommendations based on historical performance and review its proposals.
+
+**Time and efficiency:** My Milestone 1 baseline recorded a median decision time of approximately 10 minutes. The two later timed dashboard tests each took approximately one minute. These tests suggest that the dashboard can make retrieving statistics faster, although I do not have enough consistently recorded personal usage measurements to calculate a reliable overall post-implementation median.
+
+**Confidence:** The historical statistics helped me feel more confident because I could examine recorded appearances, win rates, and sample sizes instead of relying entirely on memory or guesswork. However, I still needed to consider incomplete records and data freshness.
+
+**Which features provided value:** The dashboard provided the most consistent value because it made hero statistics easy to compare. The chatbot provided additional value by answering read-only questions, including Pudge's recorded win rate. The agent offered the potential for more advanced recommendations, but its reliability was less consistent.
+
+**Errors and trust:** The chatbot correctly declined an unsupported opponent-specific counterpick request because the database lacked reliable matchup evidence. During testing, the agent sometimes failed to complete a request because of an API error. I also experienced a successful proposal review in which I could accept or reject a recommendation.
+
+Overall, the project improved access to historical Dota 2 statistics and made hero comparisons easier. However, I learned that AI recommendations still require verification and human judgment. The dashboard currently provides the most dependable value, while the chatbot and agent need continued reliability improvements.
 
 ## 9. Usage Log Analysis
 After comparing my baseline log with my Milestone 4 usage log, I noticed a significant improvement in decision-making time. My original five reconstructed decisions had a median time of 10 minutes, while my two dashboard tests took only one minute each. My average confidence also increased from 3.6 to 4.5 out of 5. Both tests were completed without using the chatbot or agent, suggesting that the dashboard itself provides value. Although no specific errors were recorded during these tests, data freshness remains a concern. More real-world usage is needed to determine whether these preliminary improvements are consistent and whether adding AI provides additional benefits. overall, I would trust the data and what we have done to pick a hero and tell me the statistics I would need.
