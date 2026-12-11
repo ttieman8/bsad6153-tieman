@@ -3,7 +3,7 @@
 ## Test Information
 - Test partner: Justin Haug
 - Date: December 10, 2026
-- Testing method:
+- Testing method: Remote website testing using the provided website and task instructions.
 - Website: https://dota2-analytics-tieman-m5.onrender.com/
 
 ## Task 1 — Data View
@@ -36,11 +36,20 @@ Answer: yes, this is a very cool system.
 Answer: norhing, the system is good and intriguing.
 
 ### What would you never let it do?
-Answer: add villiand or peole no one knows who it is.
+Answer: Add a villain (joking).
 
 ## Overall Findings
+
 - Tasks completed: 2 out of 3
 - Completion rate: 66.7%
-- Main strength:
-- Main issue:
-- Recommended improvement:
+- Main strength: The dashboard was easy to navigate, and the chatbot successfully answered a normal statistical question and declined an unsupported counterpick request.
+- Main issue: The recommendation agent failed to complete the requested task. It returned an error before generating a new proposal.
+- Recommended improvement: Improve agent reliability, investigate the API error, and ensure that users can successfully generate and review new proposals.
+
+### Additional Observations
+
+The tester completed the dashboard and chatbot tasks within a few seconds and reported no confusion. The tester expressed interest in using the system and considered it a unique and interesting idea.
+
+The agent task was unsuccessful. The tester appropriately avoided accepting or rejecting previous proposals that they had not initiated.
+
+Overall, the test showed that the dashboard and chatbot were easier to use reliably than the recommendation agent. Further testing is needed to improve the agent before broader adoption.
