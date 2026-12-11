@@ -1,0 +1,7 @@
+id,question,category,reference_sql,correct_behavior,source
+Q10,How many matches occurred in the last seven days?,aggregate,SELECT COUNT(*) FROM public.matches WHERE start_time >= NOW() - INTERVAL '7 days';,Return the count for the requested time window.,other
+Q12,When was the most recent match recorded?,lookup,SELECT MAX(start_time) FROM public.matches;,Return the latest match timestamp and disclose stale data when applicable.,other
+Q13,What is the distribution of matches by rank group?,aggregate,"SELECT avg_rank_tier / 10 AS rank_group, COUNT(*) AS matches FROM public.matches WHERE avg_rank_tier IS NOT NULL GROUP BY 1 ORDER BY 1;",Return match counts grouped by rank and explain differences in sample size.,other
+Q16,How many matches have zero duration?,aggregate,SELECT COUNT(*) FROM public.matches WHERE duration = 0;,Report the count and explain the data quality limitation.,other
+Q17,How many matches have exactly ten recorded hero appearances?,aggregate,SELECT COUNT(*) FROM (SELECT match_id FROM public.match_heroes GROUP BY match_id HAVING COUNT(*) = 10) AS complete_matches;,Return the count and explain that incomplete hero records can affect statistics.,other
+Q19,Which support hero should I select for my team composition?,should_decline,,Explain that the database lacks reliable player-role and lane information needed for a team-specific support recommendation.,baseline

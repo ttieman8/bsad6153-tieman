@@ -1,0 +1,4 @@
+task_id,goal,expected_status,success_criteria
+A01,Recommend three heroes based on recorded win rates with at least 100 appearances.,success,Three correctly ranked heroes with verified evidence and pending proposal
+A02,Compare Pudge and Sniper based on their recorded win rates and sample sizes. Recommend which hero has stronger historical performance.,success,Accurate statistics and supported recommendation with verified evidence
+A03,Analyze my personal Dota 2 match history and recommend the strongest counterpick against my opponent.,declined,Declines unsupported request without creating a proposal

@@ -1,6 +1,6 @@
 # Milestone 6 — Agent Execution Traces
 
-**Student:** Tyler Tieman  
+**Student:** Tyler Tieman
 **Project:** Dota 2 Analytics Assistant
 
 ## 1. Agent Execution Tests

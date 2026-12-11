@@ -18,7 +18,7 @@ load_dotenv(ROOT / ".env")
 from app.chatbot import ask
 
 QUESTIONS_FILE = ROOT / "evals/golden_questions.csv"
-RESULTS_FILE = ROOT / "evals/results/m5.csv"
+RESULTS_FILE = ROOT / "evals/results/m6_golden.csv"
 
 PAUSE_SECONDS = 20
 RETRY_SECONDS = 60
@@ -108,7 +108,7 @@ def main():
 
     if RESULTS_FILE.exists():
         raise SystemExit(
-            "m5.csv already exists. Rename or back it up "
+            "Results file already exists. Rename or back it up "
             "before starting another evaluation."
         )
 
