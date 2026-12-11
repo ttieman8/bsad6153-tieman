@@ -105,3 +105,30 @@ ON public.agent_proposals
 FOR UPDATE TO app_reader
 USING (status = 'pending')
 WITH CHECK (status IN ('accepted', 'rejected'));
+
+-- Read-only RLS policies for agent evidence verification.
+
+CREATE POLICY agent_writer_select_heroes
+ON public.heroes
+FOR SELECT TO agent_writer
+USING (true);
+
+CREATE POLICY agent_writer_select_matches
+ON public.matches
+FOR SELECT TO agent_writer
+USING (true);
+
+CREATE POLICY agent_writer_select_match_heroes
+ON public.match_heroes
+FOR SELECT TO agent_writer
+USING (true);
+
+CREATE POLICY agent_writer_select_players
+ON public.players
+FOR SELECT TO agent_writer
+USING (true);
+
+CREATE POLICY agent_writer_select_sync_runs
+ON public.sync_runs
+FOR SELECT TO agent_writer
+USING (true);

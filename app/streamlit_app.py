@@ -442,6 +442,163 @@ if signed_in():
         st.session_state["chat_history"] = []
         st.rerun()
 
+# AI Agent section
+if st.session_state.get("signed_in", False):
+    import json
+    from psycopg.rows import dict_row
+    from agent import run_agent
+
+    st.divider()
+    st.header("AI Recommendation Agent")
+
+    st.write(
+        "Generate evidence-based Dota 2 hero recommendations "
+        "for human review."
+    )
+
+    with st.form("agent_goal_form"):
+        agent_goal = st.text_area(
+            "Agent goal",
+            value="Recommend three heroes based on recorded "
+                  "win rates with at least 100 appearances.",
+            max_chars=1000
+        )
+
+        run_clicked = st.form_submit_button("Run Agent")
+
+    if run_clicked:
+        progress_box = st.empty()
+
+        with st.spinner("Agent is analyzing database evidence..."):
+            agent_result = run_agent(
+                agent_goal,
+                progress=lambda message: progress_box.info(message)
+            )
+
+        progress_box.empty()
+        st.session_state["agent_result"] = agent_result
+
+    if "agent_result" in st.session_state:
+        result = st.session_state["agent_result"]
+
+        if result["status"] == "success":
+            st.success(result["message"])
+        else:
+            st.warning(result["message"])
+
+        c1, c2, c3 = st.columns(3)
+
+        c1.metric("Run ID", str(result["run_id"]))
+        c2.metric(
+            "Execution time",
+            f'{result["response_time"]:.2f}s'
+        )
+        c3.metric(
+            "Estimated cost",
+            f'${result["cost"]:.6f}'
+        )
+
+        with st.expander("Agent execution trace"):
+            st.json(json.loads(json.dumps(
+                result["trace"], default=str
+            )))
+
+    st.subheader("Proposal Review")
+
+    try:
+        with psycopg.connect(
+            os.environ["APP_DATABASE_URL"],
+            row_factory=dict_row,
+            connect_timeout=5,
+            options="-c statement_timeout=5000"
+        ) as conn:
+            proposals = conn.execute("""
+                SELECT proposal_id, run_id, created_at,
+                       content, evidence, status,
+                       reviewed_at, reviewer_note
+                FROM public.agent_proposals
+                ORDER BY proposal_id DESC
+                LIMIT 20
+            """).fetchall()
+
+        if not proposals:
+            st.info("No proposals have been created yet.")
+
+        for proposal in proposals:
+            pid = proposal["proposal_id"]
+
+            with st.expander(
+                f"Proposal #{pid} - "
+                f'{proposal["status"].upper()}',
+                expanded=proposal["status"] == "pending"
+            ):
+                st.markdown(proposal["content"])
+                st.caption(f'Agent run #{proposal["run_id"]}')
+
+                st.write("Verified evidence:")
+                st.json(proposal["evidence"])
+
+                if proposal["status"] == "pending":
+                    note = st.text_area(
+                        "Reviewer note (optional)",
+                        key=f"note_{pid}",
+                        max_chars=1000
+                    )
+
+                    left, right = st.columns(2)
+
+                    accept = left.button(
+                        "Accept",
+                        key=f"accept_{pid}"
+                    )
+
+                    reject = right.button(
+                        "Reject",
+                        key=f"reject_{pid}"
+                    )
+
+                    if accept or reject:
+                        new_status = (
+                            "accepted" if accept else "rejected"
+                        )
+
+                        with psycopg.connect(
+                            os.environ["APP_DATABASE_URL"],
+                            connect_timeout=5,
+                            options="-c statement_timeout=5000"
+                        ) as conn:
+                            updated = conn.execute("""
+                                UPDATE public.agent_proposals
+                                SET status = %s,
+                                    reviewed_at = NOW(),
+                                    reviewer_note = %s
+                                WHERE proposal_id = %s
+                                  AND status = 'pending'
+                                RETURNING proposal_id
+                            """, (
+                                new_status, note, pid
+                            )).fetchone()
+
+                        if updated:
+                            st.rerun()
+                        else:
+                            st.warning(
+                                "Proposal is no longer pending."
+                            )
+
+                else:
+                    st.write(
+                        "Reviewed at:",
+                        proposal["reviewed_at"]
+                    )
+                    st.write(
+                        "Reviewer note:",
+                        proposal["reviewer_note"] or "None"
+                    )
+
+    except Exception:
+        st.error("Unable to load or review proposals.")
+
 
 # About section
 with st.expander("About this website"):
