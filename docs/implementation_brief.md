@@ -99,3 +99,178 @@ Two evaluation failures remain: an incorrect numerical answer and an unnecessary
 **Recommendation:** Continue the controlled AI pilot while retaining the SQL dashboard. Milestone 6 will address accuracy, tool selection, and bounded agent workflows with human approval.
 
 The final business case will incorporate additional usage measurements, classmate testing, updated governance controls, and a revised implementation scorecard.
+
+
+## 8. Governance Review — Permissions Matrix
+
+**Review date:** December 10, 2026
+
+| Action | Authorization | Enforcement | Evidence |
+|---|---|---|---|
+| Read hero and match data | Automatic | Database SELECT grants and parameterized queries | db/roles.sql |
+| Read sync_runs | Automatic | Database SELECT grant | db/roles.sql |
+| Create pending proposals | Automatic after signed-in user request | agent_writer INSERT grant and code | docs/agent_traces.md |
+| Approve or reject proposals | Human approval required | Restricted UPDATE grant, sign-in, and RLS | db/roles.sql |
+| Modify or delete match data | Never for the application or agent | Database grants | docs/app_verification.md |
+| Call OpenDota API | Automatic through scheduled ingestion | GitHub Actions and ingestion code | .github/workflows/sync.yml |
+| Display private player information | Never | Restricted application permissions and approved queries | db/roles.sql |
+| Use the chatbot | Signed-in user required | Password authentication | app/streamlit_app.py |
+| Run the recommendation agent | Signed-in user required | Authentication and execution limits | app/agent.py |
+| Spend money on the LLM | Human approval required for paid usage | Free-tier configuration and estimated execution limits | docs/agent_design.md |
+| Automatically make gameplay decisions | Never | No gameplay execution tools | app/agent_tools.py |
+
+### Prompt-Only Rules
+
+Some restrictions on the wording and interpretation of AI
+responses still depend on prompt instructions. These include
+avoiding unsupported conclusions and guarantees about winning.
+
+The system reduces these risks through approved database tools,
+evidence requirements, refusal rules, and human review.
+However, these controls cannot guarantee that every generated
+statement is accurate. I accept this remaining risk for a
+limited advisory pilot, not autonomous gameplay decisions.
+
+### Highest-Risk Action
+
+Unauthorized modification or deletion of match data would
+cause the most harm to the project.
+
+The application and agent roles lack permission to modify
+or delete the core match tables. Database permission tests
+and the Milestone 6 role tests provide evidence of these
+restrictions.
+
+The database owner credential remains a separate risk.
+It must remain private and outside the application's
+normal execution environment.
+
+### Signed-Out Visitor Verification
+
+On December 10, 2026, I inspected the public website while
+signed out.
+
+Visitors could view aggregate statistics, dashboard charts,
+filters, and the CSV download control without authentication.
+
+The website displayed 128 heroes, 183,406 matches, and
+1,240,833 hero appearances at the time of inspection.
+
+The chatbot required a password, and the agent and proposal
+review controls were not visible. No individual player
+information was displayed.
+
+The stale-data warning was visible to signed-out visitors.
+
+### Remaining Governance Limitations
+
+The application uses shared password authentication rather
+than individual user accounts.
+
+Scheduled ingestion is importing records, but historical
+catch-up remains incomplete. The 48-hour successful sync
+requirement has not been verified.
+
+Estimated LLM execution limits are not equivalent to a
+provider-enforced financial spending cap.
+
+## 9. Usage Log Analysis
+After comparing my baseline log with my Milestone 4 usage log, I noticed a significant improvement in decision-making time. My original five reconstructed decisions had a median time of 10 minutes, while my two dashboard tests took only one minute each. My average confidence also increased from 3.6 to 4.5 out of 5. Both tests were completed without using the chatbot or agent, suggesting that the dashboard itself provides value. Although no specific errors were recorded during these tests, data freshness remains a concern. More real-world usage is needed to determine whether these preliminary improvements are consistent and whether adding AI provides additional benefits. overall, I would trust the data and what we have done to pick a hero and tell me the statistics I would need.
+
+
+## 10. Implementation Scorecard — Version 2
+
+| Factor | Original Rating | Updated Rating | Evidence and Justification |
+|---|---|---|---|
+| Real user and workflow | Green | Green | Hero selection workflow is defined and supported by dashboard views. |
+| Data access | Yellow | Green | OpenDota ingestion and Supabase connections are operational. |
+| Data understanding | Yellow | Yellow | Incomplete match records and changing gameplay conditions remain limitations. |
+| Freshness and monitoring | Red | Yellow | Automatic ingestion and freshness warnings work, but historical catch-up remains incomplete. |
+| Grounding | Yellow | Green | Approved database tools, evidence IDs, and SQL verification support grounded answers. |
+| Bounded autonomy | Green | Green | Separate database roles, execution limits, and human proposal approval are implemented and tested. |
+| Evaluation | Red | Yellow | Milestone 5 achieved 88.24% answerable-question accuracy. Milestone 6 agent tests passed 6/6, but chatbot accuracy still requires improvement. |
+| Measured value and cost | Yellow | Yellow | Two dashboard tests took one minute each, but additional real-world usage is needed. |
+| Adoption | Yellow | Yellow | The system is functional, but independent classmate testing remains pending. |
+| Governance | Yellow | Green | Database permission tests, eight successful red-team tests, and human approval and rejection tests demonstrate working safeguards. |
+
+### Supporting Evidence
+
+- [Application verification](app_verification.md)
+- [Evaluation report](eval_report.md)
+- [Agent execution traces](agent_traces.md)
+- [Red-team testing](red_team.md)
+- [Usage log](usage_log.md)
+- [Database permissions](../db/roles.sql)
+
+### Primary Concern for the Final Business Case
+
+My greatest concern is freshness and monitoring. Although
+scheduled ingestion continues importing records, the historical
+catch-up remains incomplete.
+
+The application displays freshness warnings, but outdated
+statistics may reduce the usefulness of hero recommendations.
+
+Before expanding the pilot, I would prioritize completing
+synchronization and collecting more real-world usage evidence.
+
+These ratings are preliminary and may change after the
+independent classmate user test.
+
+
+## 11. Revised Value Hypothesis
+
+My original value hypothesis was to reduce hero selection
+time from 10 minutes to under 5 minutes and game review
+time from 15 minutes to under 8 minutes.
+
+The two dashboard usage tests suggest that the hero selection
+target remains realistic. Both tests took approximately one
+minute without requiring generative AI. However, the small
+sample size and reconstructed baseline prevent me from
+claiming consistent time savings.
+
+The game review target remains unverified.
+
+Milestone 5 achieved 88.24% accuracy on answerable golden
+questions and a 100% correct decline rate. Milestone 6
+completed all six agent evaluation runs successfully against
+their expected outcomes. All eight red-team tests also passed.
+
+These results demonstrate that AI can provide grounded
+explanations and bounded recommendations, but they do not
+yet establish additional time savings over the dashboard.
+
+Currently, the strongest evidence of value comes from the
+plain data views rather than the chatbot or agent.
+
+I recommend continuing a controlled pilot while maintaining
+the dashboard as the primary decision-support tool. The
+chatbot and agent should remain optional features with
+human oversight.
+
+Independent classmate testing remains pending. Additional
+real-world usage measurements and improved data freshness
+are necessary before recommending broader adoption.
+
+## 12. User Test Findings
+
+The user successfully completed two of the three tasks,
+resulting in a 66.7% completion rate.
+
+The dashboard was easy to navigate, and the chatbot
+correctly declined an unsupported counterpick request.
+
+The agent failed to complete the requested recommendation.
+The user appropriately avoided reviewing previous proposals
+that they did not initiate.
+
+The user expressed interest in using the system.
+
+The main improvement needed is agent reliability.
+The dashboard and chatbot showed positive preliminary
+results, but the agent needs further testing before
+broader adoption.
+
+The adoption and evaluation scorecard ratings remain
+Yellow pending additional successful user testing.
