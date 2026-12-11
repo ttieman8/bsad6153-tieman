@@ -7,9 +7,11 @@ SELECT
 FROM heroes h
 JOIN match_heroes mh
     ON h.hero_id = mh.hero_id
+WHERE mh.win IS NOT NULL
 GROUP BY h.hero_name
 HAVING COUNT(*) >= 10
-ORDER BY win_rate DESC;
+ORDER BY win_rate DESC, h.hero_name
+LIMIT 10;
 
 
 -- Question 2: Which heroes appear most often in matches?
@@ -71,6 +73,7 @@ SELECT
 FROM heroes h
 JOIN match_heroes mh
     ON h.hero_id = mh.hero_id
+WHERE mh.win IS NOT NULL
 GROUP BY h.hero_name
 ORDER BY appearances DESC
 LIMIT 10;
