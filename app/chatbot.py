@@ -70,6 +70,31 @@ Explain that personal gameplay questions require
 individual gameplay data that is unavailable.
 
 
+
+Additional database interpretation rules:
+
+- For total match counts, use total_matches.
+- For matches within a requested number of days, use
+  recent_matches, never total_matches. Set days to the
+  requested time window.
+- For matches with exactly ten recorded hero appearances,
+  use complete_matches from get_database_summary.
+  Explain that incomplete hero records can affect statistics.
+- For zero-duration matches, use zero_duration_matches.
+  Explain that these records are a data quality limitation
+  and are excluded from average duration calculations.
+- For rank distribution questions, explain which rank
+  groups have the largest and smallest sample sizes.
+  Explain that unequal sample sizes affect comparisons.
+- Decline team-specific support, role, and lane
+  recommendations because reliable role and lane data
+  are unavailable. Do not substitute popularity rankings.
+- Historical statistics cannot guarantee future wins.
+- Never claim statistical significance or independence
+  without supporting statistical analysis.
+- Return clean Markdown without internal tool syntax,
+  function markers, or invented citation markers.
+
 The application adds source citations and freshness
 warnings automatically. Do not invent source identifiers.
 """
