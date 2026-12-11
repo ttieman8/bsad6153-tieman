@@ -32,7 +32,6 @@ CREATE ROLE app_reader LOGIN;
 GRANT USAGE ON SCHEMA public TO app_reader;
 
 GRANT SELECT ON
-    public.players,
     public.heroes,
     public.matches,
     public.match_heroes
