@@ -124,3 +124,55 @@ No matching database credential strings were identified by the Git history searc
 All three authentication tests were completed successfully on the deployed website.
 
 The public analytical dashboard remains accessible without authentication, while the assistant section requires a password.
+
+## Peer Review Corrections — December 10, 2026
+
+Reviewer: Justin Haug
+Pull request: #6
+
+### 1. Least-privilege database access
+- Revoked SELECT on public.players from app_reader.
+- Updated db/roles.sql.
+- Confirmed has_table_privilege returned false.
+- Verified all three dashboard tabs still loaded.
+- Result: PASS.
+
+### 2. Read-only connection enforcement
+- Added current_user validation for app_reader.
+- Enabled read-only transactions for dashboard queries.
+- Verified connected role: app_reader.
+- Verified transaction_read_only: on.
+- Successfully retrieved 128 heroes.
+- Result: PASS.
+
+### 3. Win-rate reference consistency
+- Updated reference SQL to exclude unknown outcomes.
+- Matched dashboard filters: minimum 10 appearances,
+  top 10 heroes.
+- Added deterministic ordering to Question 1.
+
+| Hero | Appearances | Supabase | Dashboard |
+|---|---:|---:|---:|
+| Largo | 10670 | 63.58% | 63.58% |
+| Legion Commander | 40296 | 61.83% | 61.83% |
+| Dark Seer | 20901 | 60.49% | 60.49% |
+
+- Result: PASS.
+
+### 4. Database failure versus empty results
+- Updated safe_query to return None on failure.
+- Simulated a database outage using an invalid local connection.
+- Dashboard displayed a generic availability warning.
+- No raw database errors or credentials appeared.
+- Restored the normal database connection.
+- Tested minimum appearances 100 and rank tier 80.
+- Higher-Ranked Matches correctly displayed:
+  "No results are available for these filters."
+- Result: PASS.
+
+### AI Review Log
+- Direct: Used AI to help implement the four peer-review recommendations.
+- Read: Reviewed the proposed SQL and Python changes.
+- Verify: Tested permissions, transaction mode, numerical
+  consistency, database failure, and empty results.
+- Decide: Retained all four corrections based on successful tests.

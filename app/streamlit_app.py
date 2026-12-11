@@ -28,7 +28,11 @@ def run_query(sql, params=()):
         os.environ["APP_DATABASE_URL"],
         connect_timeout=10
     ) as conn:
+        conn.read_only = True
         with conn.cursor() as cur:
+            cur.execute("SELECT current_user")
+            if cur.fetchone()[0] != "app_reader":
+                raise PermissionError("Unexpected database role")
             cur.execute(sql, params)
             columns = [col.name for col in cur.description]
             return pd.DataFrame(
@@ -40,7 +44,7 @@ def run_query(sql, params=()):
 def safe_query(sql, params=()):
     if not os.environ.get("APP_DATABASE_URL"):
         st.warning("Database connection is not configured.")
-        return pd.DataFrame()
+        return None
 
     try:
         return run_query(sql, params)
@@ -49,7 +53,7 @@ def safe_query(sql, params=()):
             "Data is temporarily unavailable. "
             "Please try again later."
         )
-        return pd.DataFrame()
+        return None
 
 
 # Data freshness
@@ -61,6 +65,9 @@ def freshness_banner():
     """
 
     result = safe_query(sql, ("success",))
+
+    if result is None:
+        return
 
     if result.empty or pd.isna(result.iloc[0]["last_sync"]):
         st.warning("No successful sync could be verified.")
@@ -140,7 +147,7 @@ summary = safe_query("""
             AS hero_appearances
 """)
 
-if not summary.empty:
+if summary is not None and not summary.empty:
     col1, col2, col3 = st.columns(3)
 
     col1.metric(
@@ -219,7 +226,9 @@ with tab1:
         LIMIT %s
     """, (minimum_appearances, top_n))
 
-    if win_rates.empty:
+    if win_rates is None:
+        pass
+    elif win_rates.empty:
         st.info("No results are available for these filters.")
     else:
         win_rates["win_rate"] = (
@@ -272,7 +281,9 @@ with tab2:
         LIMIT %s
     """, (minimum_appearances, top_n))
 
-    if popularity.empty:
+    if popularity is None:
+        pass
+    elif popularity.empty:
         st.info("No results are available for these filters.")
     else:
         st.bar_chart(
@@ -331,7 +342,9 @@ with tab3:
         top_n
     ))
 
-    if ranked.empty:
+    if ranked is None:
+        pass
+    elif ranked.empty:
         st.info("No results are available for these filters.")
     else:
         st.bar_chart(
