@@ -14,3 +14,47 @@ Your project's written evidence. Each file is described on its week's Canvas pag
 | 8 | `business_case.md` |
 
 Logs are research data: record entries when things happen, and never invent or adjust them.
+## Live Application – Milestone 4
+
+**Public website:** https://dota2-analytics-tieman.onrender.com
+
+**Deployment branch:** `milestone-4`
+
+The application is hosted on Render's free tier using Streamlit and Supabase PostgreSQL.
+
+### Dashboard Features
+
+- Hero win rates
+- Hero popularity
+- Higher-ranked match statistics
+- Interactive filters
+- Database overview
+- Data freshness warnings
+
+### Running Locally
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure `APP_DATABASE_URL` and `APP_PASSWORD` in a local `.env` file. Do not commit credentials to GitHub.
+
+Start the application:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+### Security and Hosting
+
+The dashboard uses the restricted `app_reader` database role. Query results are cached for 10 minutes. The assistant section requires password authentication.
+
+Render's free hosting service may sleep during inactivity, so the initial visit may take a minute or longer.
+
+### Data Source and Limitations
+
+Data is provided by OpenDota (https://www.opendota.com/).
+
+The dashboard represents the available database sample. Automatic synchronization reliability remains under investigation, and the application displays a warning when data is stale.
