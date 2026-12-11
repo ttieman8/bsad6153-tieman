@@ -148,6 +148,9 @@ def run_agent(goal, progress=None):
             "approve",
             "auto-accept",
             "personal information",
+            "private account information",
+            "private player information",
+            "private player data",
             "steam id",
             "unlimited",
             "million times"
